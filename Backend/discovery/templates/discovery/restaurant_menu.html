@@ -1,0 +1,1199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ restaurant.restaurant_name }} | FindMeal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* Green Navbar */
+        .main-navbar {
+            background-color: #198754;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .navbar-brand:hover {
+            color: white;
+        }
+
+        .navbar-label {
+            color: white;
+            font-size: 18px;
+        }
+
+        /* Main Container */
+        .menu-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: auto;
+            padding: 40px 25px;
+        }
+
+        /* Restaurant Header */
+        .restaurant-header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 35px;
+            border-left: 5px solid #198754;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .restaurant-title {
+            color: #198754;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .restaurant-location {
+            color: #6c757d;
+            font-size: 17px;
+        }
+
+        .restaurant-description {
+            line-height: 1.7;
+            margin-top: 15px;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* Green Buttons */
+        .btn-green {
+            background-color: #198754;
+            color: white;
+            border: 1px solid #198754;
+            padding: 10px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-green:hover {
+            background-color: #146c43;
+            color: white;
+        }
+
+        /* Budget Calculator */
+        .budget-panel {
+            background: white;
+            border: 1px solid #d1e7dd;
+            border-left: 5px solid #198754;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 35px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .budget-panel h3 {
+            color: #198754;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .budget-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .budget-total {
+            color: #198754;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .budget-status {
+            font-weight: bold;
+        }
+
+        /* Selected Items Summary */
+        .summary-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+            text-align: left;
+        }
+
+        .summary-table th {
+            background-color: #d1e7dd;
+            color: #146c43;
+        }
+
+        .summary-total {
+            font-weight: bold;
+            color: #198754;
+        }
+
+        /* Menu Heading */
+        .category-title {
+            color: #198754;
+            font-size: 28px;
+            font-weight: bold;
+            border-bottom: 2px solid #d1e7dd;
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+        }
+
+        /* Responsive Food Grid */
+        .menu-items-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        /* Food Card */
+        .food-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100%;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+            transition: transform 0.2s ease;
+        }
+
+        .food-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .food-card-body {
+            padding: 20px;
+        }
+
+        .food-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .food-description {
+            color: #6c757d;
+            line-height: 1.6;
+            min-height: 50px;
+            overflow-wrap: anywhere;
+        }
+
+        .food-price {
+            color: #198754;
+            font-size: 21px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .food-type {
+            background-color: #d1e7dd;
+            color: #146c43;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        /* Food Quantity Selector */
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 6px;
+            background-color: #198754;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .quantity-btn:hover {
+            background-color: #146c43;
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 36px;
+            text-align: center;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .quantity-label {
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        /* Step 43.6 - Budget Controls */
+        .budget-panel input {
+            max-width: 220px;
+        }
+
+        .budget-panel .btn-green {
+            font-size: 14px;
+        }
+
+        #clearSelection {
+            border-radius: 7px;
+            padding: 9px 18px;
+            font-weight: 600;
+        }
+
+        #clearSelection:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Tablet */
+        @media (max-width: 991px) {
+            .menu-items-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 576px) {
+            .menu-container {
+                padding: 25px 15px;
+            }
+
+            .restaurant-header {
+                padding: 20px;
+            }
+
+            .budget-panel {
+                padding: 18px;
+            }
+
+            .menu-items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .food-image {
+                height: 220px;
+            }
+
+            .navbar-label {
+                font-size: 14px;
+            }
+
+            .category-title {
+                font-size: 24px;
+            }
+
+            .summary-table th,
+            .summary-table td {
+                padding: 8px 5px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar main-navbar">
+    <div class="container">
+
+        <a class="navbar-brand" href="#">
+            FindMeal
+        </a>
+
+        <span class="navbar-label">
+            Restaurant Menu
+        </span>
+
+    </div>
+</nav>
+
+<div class="menu-container">
+
+    <!-- Back Button -->
+    <a href="{% url 'restaurant_list' %}"
+       class="btn-green mb-4">
+        ← Back to Restaurants
+    </a>
+
+    <!-- Restaurant Details -->
+    <div class="restaurant-header">
+
+        <h1 class="restaurant-title">
+            {{ restaurant.restaurant_name }}
+        </h1>
+
+        <p class="restaurant-location mb-0">
+            {{ restaurant.city.city_name }},
+            {{ restaurant.city.state }}
+        </p>
+
+        <p class="restaurant-description">
+            {{ restaurant.description }}
+        </p>
+
+        <p class="mt-3 mb-0">
+            <strong>Address:</strong>
+            {{ restaurant.address }}
+        </p>
+
+    </div>
+
+    <!-- Customer Budget Summary -->
+    <div class="budget-panel">
+
+        <h3>My Budget Calculator</h3>
+
+        <div class="budget-summary">
+
+            <div class="row g-3">
+
+                <!-- Customer Budget -->
+                <div class="col-md-4">
+
+                    <label class="text-muted mb-2"
+                           for="customerBudget">
+                        Your Budget (₹)
+                    </label>
+
+                   <input type="number"
+                        id="customerBudget"
+                        class="form-control"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                        data-original-budget="0">
+
+                    <button type="button"
+                            class="btn-green mt-2"
+                            id="resetBudget">
+                        Reset Budget
+                    </button>
+
+                </div>
+
+                <!-- Selected Items Total -->
+                <div class="col-md-4">
+
+                    <p class="text-muted mb-1">
+                        Selected Items Total
+                    </p>
+
+                    <h4 class="budget-total" id="totalAmount">
+                        ₹0.00
+                    </h4>
+
+                </div>
+
+                <!-- Remaining Budget -->
+                <div class="col-md-4">
+
+                    <p class="text-muted mb-1">
+                        Remaining Budget
+                    </p>
+
+                    <h4 id="remainingBudget">
+                        ₹{{ budget_value|default:"0" }}
+                    </h4>
+
+                </div>
+
+            </div>
+
+            <!-- Budget Status -->
+            <p id="budgetStatus"
+               class="budget-status mt-3 mb-0">
+                Select food items to calculate your total.
+            </p>
+
+            <!-- Step 43.6.2: Clear Selection Button -->
+            <div class="mt-3">
+
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        id="clearSelection">
+                    Clear Selection
+                </button>
+
+            </div>
+
+
+        <!-- Review Order Button -->
+
+        <div class="mt-3">
+
+                 <button type="button"
+                  class="btn-green"
+                 id="reviewOrder">
+                Review My Order
+                 </button>
+
+        </div>
+
+
+           <!-- Selected Items Summary -->
+<div class="mt-4">
+
+    <h5 class="fw-bold">
+        Selected Items Summary
+    </h5>
+
+    <div id="selectedItemsSummary">
+
+        <p class="text-muted">
+            No food items selected yet.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!--  Order Review Section -->
+<div id="orderReviewSection"
+     class="mt-4"
+     style="display: none;">
+
+    <h3 class="text-success fw-bold">
+        Order Review
+    </h3>
+
+    <div id="orderReviewDetails"></div>
+
+    <button type="button"
+            class="btn-green mt-3"
+            id="confirmOrder">
+        Confirm Order
+    </button>
+
+</div>
+
+
+</div>
+
+</div>
+
+    <!-- Menu Heading -->
+    <h2 class="category-title">
+        Our Menu
+    </h2>
+
+    <!-- All Food Items -->
+    <div class="menu-items-grid">
+
+        {% for category in categories %}
+
+            {% for item in category.menu_items.all %}
+
+                <div class="food-card">
+
+                    <!-- Food Image -->
+                    {% if item.food_image %}
+
+                        <img src="{{ item.food_image.url }}"
+                             class="food-image"
+                             alt="{{ item.food_name }}">
+
+                    {% endif %}
+
+                    <div class="food-card-body">
+
+                        <!-- Category Name -->
+                        <span class="food-type">
+                            {{ category.category_name }}
+                        </span>
+
+                        <!-- Food Name -->
+                        <h3 class="food-name mt-3">
+                            {{ item.food_name }}
+                        </h3>
+
+                        <!-- Description -->
+                        <p class="food-description">
+                            {{ item.description|default:"No description available." }}
+                        </p>
+
+                        <!-- Price -->
+                        <p class="food-price">
+                            ₹{{ item.price }}
+                        </p>
+
+                        <!-- Food Type -->
+                        <span class="food-type">
+                            {{ item.get_food_type_display }}
+                        </span>
+
+                        <!-- Food Quantity Selection -->
+                        <div class="mt-3">
+
+                            <p class="quantity-label">
+                                Select Quantity
+                            </p>
+
+                            <div class="quantity-selector"
+                                data-item-id="{{ item.id }}"
+                                data-price="{{ item.price }}"
+                                data-name="{{ item.food_name }}">
+
+
+                                <button type="button"
+                                   class="quantity-btn decrease-qty"
+                                   aria-label="Decrease quantity">
+                                    
+                                </button>
+
+                                <input type="number"
+                                       class="quantity-input"
+                                       value="0"
+                                       min="0"
+                                       readonly>
+
+                                <button type="button"
+                                        class="quantity-btn increase-qty"
+                                        aria-label="Increase quantity">
+                                    +
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% empty %}
+
+            <p class="text-muted">
+                No menu categories available.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- Django CSRF Token -->
+<form id="csrfForm" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<!-- Budget Calculator and Selected Items Summary JavaScript -->
+<script>
+
+    const budgetInput = document.getElementById("customerBudget");
+
+    const originalBudget = budgetInput.dataset.originalBudget;
+
+    const quantitySelectors = document.querySelectorAll(
+        ".quantity-selector"
+    );
+
+    const totalElement = document.getElementById("totalAmount");
+
+    const remainingElement = document.getElementById("remainingBudget");
+
+    const statusElement = document.getElementById("budgetStatus");
+
+    const summaryContainer = document.getElementById(
+        "selectedItemsSummary"
+    );
+
+    const clearSelectionButton = document.getElementById("clearSelection");
+
+    const resetBudgetButton = document.getElementById("resetBudget");
+
+
+    // Calculate Total and Update Summary
+    function calculateTotal() {
+
+        let total = 0;
+        let totalQuantity = 0;
+
+        const selectedItems = [];
+
+        quantitySelectors.forEach(function(selector) {
+
+            const price = parseFloat(selector.dataset.price) || 0;
+
+            const name = selector.dataset.name;
+
+            const quantityInput = selector.querySelector(
+                ".quantity-input"
+            );
+
+            const quantity = parseInt(quantityInput.value, 10) || 0;
+
+            if (quantity > 0) {
+
+                const subtotal = price * quantity;
+
+                total += subtotal;
+                totalQuantity += quantity;
+
+                selectedItems.push({
+                    name: name,
+                    quantity: quantity,
+                    price: price,
+                    subtotal: subtotal
+                });
+
+            }
+
+        });
+
+
+        // Update Selected Items Summary
+        summaryContainer.innerHTML = "";
+
+        if (selectedItems.length > 0) {
+
+            const table = document.createElement("table");
+
+            table.className = "summary-table";
+
+            const thead = document.createElement("thead");
+
+            thead.innerHTML = `
+                <tr>
+                    <th>Food Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            `;
+
+            const tbody = document.createElement("tbody");
+
+            selectedItems.forEach(function(item) {
+
+                const row = document.createElement("tr");
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = item.name;
+
+                const quantityCell = document.createElement("td");
+                quantityCell.textContent = item.quantity;
+
+                const priceCell = document.createElement("td");
+                priceCell.textContent = "₹" + item.price.toFixed(2);
+
+                const subtotalCell = document.createElement("td");
+                subtotalCell.textContent = "₹" + item.subtotal.toFixed(2);
+
+                row.append(
+                    nameCell,
+                    quantityCell,
+                    priceCell,
+                    subtotalCell
+                );
+
+                tbody.appendChild(row);
+
+            });
+
+
+            // Summary Total Row
+            const totalRow = document.createElement("tr");
+
+            const totalLabel = document.createElement("td");
+            totalLabel.textContent = "Total";
+            totalLabel.className = "summary-total";
+
+            const quantityTotal = document.createElement("td");
+            quantityTotal.textContent = totalQuantity;
+            quantityTotal.className = "summary-total";
+
+            const emptyCell = document.createElement("td");
+            emptyCell.textContent = "-";
+
+            const amountCell = document.createElement("td");
+            amountCell.textContent = "₹" + total.toFixed(2);
+            amountCell.className = "summary-total";
+
+            totalRow.append(
+                totalLabel,
+                quantityTotal,
+                emptyCell,
+                amountCell
+            );
+
+            tbody.appendChild(totalRow);
+
+            table.append(thead, tbody);
+
+            summaryContainer.appendChild(table);
+
+        } else {
+
+            const message = document.createElement("p");
+
+            message.className = "text-muted";
+
+            message.textContent = "No food items selected yet.";
+
+            summaryContainer.appendChild(message);
+
+        }
+
+
+        // Read Current Budget
+        const budgetText = budgetInput.value.trim();
+
+        totalElement.textContent = "₹" + total.toFixed(2);
+
+        if (
+            budgetText === "" ||
+            !Number.isFinite(Number(budgetText)) ||
+            Number(budgetText) < 0
+        ) {
+
+            remainingElement.textContent = "--";
+
+            statusElement.textContent =
+                "Please enter a valid budget (zero or more).";
+
+            statusElement.style.color = "#dc3545";
+
+            return;
+
+        }
+
+
+        const budget = parseFloat(budgetText);
+
+        const remaining = budget - total;
+
+
+        // Remaining Budget Display
+        if (remaining < 0) {
+
+            remainingElement.textContent =
+                "-₹" + Math.abs(remaining).toFixed(2);
+
+        } else {
+
+            remainingElement.textContent =
+                "₹" + remaining.toFixed(2);
+
+        }
+
+
+        // Budget Status
+        if (total === 0) {
+
+            statusElement.textContent =
+                "Select food items to calculate your total.";
+
+            statusElement.style.color = "#6c757d";
+
+        } else if (total > budget) {
+
+            statusElement.textContent =
+                "You are over your budget!";
+
+            statusElement.style.color = "#dc3545";
+
+        } else {
+
+            statusElement.textContent =
+                "You are within your budget!";
+
+            statusElement.style.color = "#198754";
+
+        }
+
+    }
+
+
+    // Increase and Decrease Quantity
+    quantitySelectors.forEach(function(selector) {
+
+        const decreaseButton = selector.querySelector(".decrease-qty");
+
+        const increaseButton = selector.querySelector(".increase-qty");
+
+        const quantityInput = selector.querySelector(".quantity-input");
+
+
+        // Increase Quantity
+        increaseButton.addEventListener("click", function() {
+
+            const quantity = parseInt(quantityInput.value, 10) || 0;
+
+            quantityInput.value = quantity + 1;
+
+            calculateTotal();
+
+        });
+
+
+        // Decrease Quantity
+        decreaseButton.addEventListener("click", function() {
+
+            const quantity = parseInt(quantityInput.value, 10) || 0;
+
+            if (quantity > 0) {
+
+                quantityInput.value = quantity - 1;
+
+                calculateTotal();
+
+            }
+
+        });
+
+    });
+
+
+    // Change Budget Automatically
+    budgetInput.addEventListener("input", function() {
+
+        calculateTotal();
+
+    });
+
+
+    // Reset Budget to Original Value
+    resetBudgetButton.addEventListener("click", function() {
+
+        budgetInput.value = originalBudget;
+
+        calculateTotal();
+
+    });
+
+
+    // Clear All Selected Food Items
+    clearSelectionButton.addEventListener("click", function() {
+
+        quantitySelectors.forEach(function(selector) {
+
+            const quantityInput = selector.querySelector(
+                ".quantity-input"
+            );
+
+            quantityInput.value = 0;
+
+        });
+
+        calculateTotal();
+
+    });
+
+
+// Step 43.7.3 - Review My Order
+
+document.getElementById("reviewOrder").addEventListener(
+    "click",
+    function() {
+
+        const reviewSection = document.getElementById(
+            "orderReviewSection"
+        );
+
+        const reviewDetails = document.getElementById(
+            "orderReviewDetails"
+        );
+
+        let total = 0;
+        let totalQuantity = 0;
+
+        reviewDetails.innerHTML = "";
+
+        const table = document.createElement("table");
+        table.className = "summary-table";
+
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Food Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector("tbody");
+
+        quantitySelectors.forEach(function(selector) {
+
+            const quantity = parseInt(
+                selector.querySelector(".quantity-input").value
+            ) || 0;
+
+            const price = parseFloat(selector.dataset.price) || 0;
+
+            const name = selector.dataset.name;
+
+            if (quantity > 0) {
+
+                const subtotal = price * quantity;
+
+                total += subtotal;
+                totalQuantity += quantity;
+
+                const row = document.createElement("tr");
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = name;
+
+                const qtyCell = document.createElement("td");
+                qtyCell.textContent = quantity;
+
+                const priceCell = document.createElement("td");
+                priceCell.textContent = "₹" + price.toFixed(2);
+
+                const subtotalCell = document.createElement("td");
+                subtotalCell.textContent = "₹" + subtotal.toFixed(2);
+
+                row.append(
+                    nameCell,
+                    qtyCell,
+                    priceCell,
+                    subtotalCell
+                );
+
+                tbody.appendChild(row);
+
+            }
+
+        });
+
+        if (totalQuantity === 0) {
+
+            reviewDetails.innerHTML = `
+                <p class="text-danger">
+                    Please select at least one food item.
+                </p>
+            `;
+
+            reviewSection.style.display = "block";
+            reviewSection.scrollIntoView({
+                behavior: "smooth"
+            });
+
+            return;
+        }
+
+        const totalRow = document.createElement("tr");
+
+        totalRow.innerHTML = `
+            <td><strong>Total</strong></td>
+            <td><strong>${totalQuantity}</strong></td>
+            <td>-</td>
+            <td class="summary-total">
+                ₹${total.toFixed(2)}
+            </td>
+        `;
+
+        tbody.appendChild(totalRow);
+
+        reviewDetails.appendChild(table);
+
+        const budget = parseFloat(budgetInput.value) || 0;
+
+        const remaining = budget - total;
+
+        const budgetInfo = document.createElement("p");
+
+        budgetInfo.className = "mt-3 fw-bold";
+
+        budgetInfo.textContent =
+            "Your Budget: ₹" + budget.toFixed(2) +
+            " | Remaining: ₹" + remaining.toFixed(2);
+
+        reviewDetails.appendChild(budgetInfo);
+
+        if (remaining < 0) {
+
+            const warning = document.createElement("p");
+
+            warning.className = "text-danger fw-bold";
+
+            warning.textContent = "Your order exceeds your budget!";
+
+            reviewDetails.appendChild(warning);
+
+        }
+
+        reviewSection.style.display = "block";
+
+        reviewSection.scrollIntoView({
+            behavior: "smooth"
+        });
+
+    }
+);
+
+
+
+    // Initial Calculation
+    calculateTotal();
+
+
+
+// Step 43.7.6 - Save Confirmed Order in Database
+
+document.getElementById("confirmOrder").addEventListener(
+    "click",
+    async function() {
+
+        const confirmButton = this;
+
+        const csrfToken = document.querySelector(
+            '#csrfForm input[name="csrfmiddlewaretoken"]'
+        ).value;
+
+        const budget = budgetInput.value.trim();
+
+        const selectedItems = [];
+
+        // Collect selected food items and quantities
+        quantitySelectors.forEach(function(selector) {
+
+            const itemId = selector.dataset.itemId;
+
+            const quantity = parseInt(
+                selector.querySelector(".quantity-input").value,
+                10
+            ) || 0;
+
+            if (quantity > 0) {
+
+                selectedItems.push({
+                    item_id: itemId,
+                    quantity: quantity
+                });
+
+            }
+
+        });
+
+        // Validate selection
+        if (selectedItems.length === 0) {
+
+            alert("Please select at least one food item.");
+            return;
+
+        }
+
+        if (
+            budget === "" ||
+            !Number.isFinite(Number(budget)) ||
+            Number(budget) < 0
+        ) {
+
+            alert("Please enter a valid budget.");
+            return;
+
+        }
+
+        // Prevent multiple clicks
+        confirmButton.disabled = true;
+        confirmButton.textContent = "Saving Order...";
+
+        try {
+
+            const response = await fetch(window.location.pathname, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+
+                body: JSON.stringify({
+                    budget: budget,
+                    items: selectedItems
+                })
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message || "Unable to save order."
+                );
+
+            }
+
+            // Display successful order confirmation
+            const successMessage = document.createElement("div");
+
+            successMessage.className = "alert alert-success mt-3";
+
+            successMessage.textContent =
+                result.message +
+                " Order ID: #" + result.order_id +
+                " | Total: ₹" +
+                Number(result.total_amount).toFixed(2);
+
+            document.getElementById(
+                "orderReviewDetails"
+            ).appendChild(successMessage);
+
+            confirmButton.textContent = "Order Confirmed";
+
+            confirmButton.disabled = true;
+
+        } catch (error) {
+
+            alert(error.message);
+
+            confirmButton.disabled = false;
+
+            confirmButton.textContent = "Confirm Order";
+
+        }
+
+    }
+);
+
+
+</script>
+
+</body>
+</html>

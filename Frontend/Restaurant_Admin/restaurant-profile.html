@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Restaurant Images | FoodBudget</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="CSS/admin-style.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            Food<span>Budget</span>
+        </div>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <a href="index.html" class="sidebar-link">
+            <i class="bi bi-grid"></i>
+            Dashboard
+        </a>
+
+        <a href="restaurant-profile.html" class="sidebar-link">
+            <i class="bi bi-shop"></i>
+            My Restaurant
+        </a>
+
+        <a href="restaurant-images.html" class="sidebar-link active">
+            <i class="bi bi-images"></i>
+            Restaurant Images
+        </a>
+
+        <a href="categories.html" class="sidebar-link">
+            <i class="bi bi-tags"></i>
+            Categories
+        </a>
+
+        <a href="menu.html" class="sidebar-link">
+            <i class="bi bi-egg"></i>
+            Menu Management
+        </a>
+
+        <p class="sidebar-label">ACCOUNT</p>
+
+        <a href="payment-history.html" class="sidebar-link">
+            <i class="bi bi-credit-card"></i>
+            Payment History
+        </a>
+
+        <a href="settings.html" class="sidebar-link">
+            <i class="bi bi-gear"></i>
+            Settings
+        </a>
+
+        <a href="#" class="sidebar-link logout-link">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVBAR -->
+        <header class="top-navbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button class="menu-toggle" id="menuToggle"
+                        type="button" aria-label="Toggle navigation">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h5>Restaurant Images</h5>
+                    <p>Manage your restaurant photos</p>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <button class="notification-btn" type="button"
+                        aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="profile-avatar">RA</div>
+
+                <div class="profile-details">
+                    <strong>Restaurant Admin</strong>
+                    <small>Owner</small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- PAGE HEADER -->
+            <div class="image-page-header mb-4">
+                <div>
+                    <h2>Restaurant Images</h2>
+                    <p class="text-muted">
+                        Manage your restaurant logo and gallery photos.
+                    </p>
+                </div>
+            </div>
+
+            <!-- RESTAURANT LOGO -->
+            <section class="image-management-card mb-4">
+
+                <div class="image-section-title">
+                    <i class="bi bi-image"></i>
+                    <h5>Restaurant Logo</h5>
+                </div>
+
+                <p class="text-muted">
+                    Upload your restaurant's brand logo.
+                </p>
+
+                <input type="file"
+                       id="logoInput"
+                       class="form-control"
+                       accept="image/png,image/jpeg,image/webp">
+
+                <small class="text-muted">
+                    JPG, PNG or WEBP. Maximum size: 2 MB.
+                </small>
+
+                <div class="logo-preview-area mt-3">
+
+                    <img id="logoPreview"
+                         src=""
+                         alt="Restaurant logo preview"
+                         class="d-none">
+
+                    <p id="noLogoText" class="text-muted mb-0">
+                        No logo uploaded yet.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        id="removeLogoBtn"
+                        class="btn btn-outline-danger btn-sm mt-3 d-none">
+
+                    <i class="bi bi-trash"></i> Remove Logo
+
+                </button>
+
+            </section>
+
+            <!-- RESTAURANT GALLERY -->
+            <section class="image-management-card">
+
+                <div class="image-section-title">
+                    <i class="bi bi-images"></i>
+                    <h5>Restaurant Gallery</h5>
+                </div>
+
+                <p class="text-muted">
+                    Upload photos of your restaurant interior,
+                    exterior and dining area.
+                </p>
+
+                <div class="gallery-upload-box">
+
+                    <i class="bi bi-cloud-arrow-up"></i>
+
+                    <h6>Upload Restaurant Photos</h6>
+
+                    <p class="text-muted">
+                        Select multiple images from your device.
+                    </p>
+
+                    <input type="file"
+                           id="galleryInput"
+                           class="form-control"
+                           accept="image/png,image/jpeg,image/webp"
+                           multiple>
+
+                    <small class="text-muted">
+                        Maximum 5 images, each up to 2 MB.
+                    </small>
+
+                </div>
+
+                <div class="gallery-heading">
+
+                    <h6>Uploaded Images</h6>
+
+                    <span id="galleryCount">0 / 5 images</span>
+
+                </div>
+
+                <div class="row g-3" id="galleryContainer"></div>
+
+                <p id="emptyGalleryMessage"
+                   class="text-muted text-center py-4">
+
+                    No gallery images uploaded yet.
+
+                </p>
+
+            </section>
+
+            <!-- MESSAGE -->
+            <div id="imageMessage"
+                 class="alert d-none mt-4"
+                 role="status"
+                 aria-live="polite">
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Dashboard JS -->
+<script src="JS/admin.js"></script>
+
+<!-- Restaurant Images JS -->
+<script src="JS/restaurant-images.js"></script>
+
+</body>
+</html>

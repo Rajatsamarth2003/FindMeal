@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Categories | FoodBudget</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="CSS/admin-style.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            Food<span>Budget</span>
+        </div>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <a href="index.html" class="sidebar-link">
+            <i class="bi bi-grid"></i>
+            Dashboard
+        </a>
+
+        <a href="restaurant-profile.html" class="sidebar-link">
+            <i class="bi bi-shop"></i>
+            My Restaurant
+        </a>
+
+        <a href="restaurant-images.html" class="sidebar-link">
+            <i class="bi bi-images"></i>
+            Restaurant Images
+        </a>
+
+        <a href="categories.html" class="sidebar-link active">
+            <i class="bi bi-tags"></i>
+            Categories
+        </a>
+
+        <a href="menu.html" class="sidebar-link">
+            <i class="bi bi-egg"></i>
+            Menu Management
+        </a>
+
+        <p class="sidebar-label">ACCOUNT</p>
+
+        <a href="payment-history.html" class="sidebar-link">
+            <i class="bi bi-credit-card"></i>
+            Payment History
+        </a>
+
+        <a href="settings.html" class="sidebar-link">
+            <i class="bi bi-gear"></i>
+            Settings
+        </a>
+
+        <a href="#" class="sidebar-link logout-link">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVBAR -->
+        <header class="top-navbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button type="button" class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle sidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h5>Categories</h5>
+                    <p>Manage your food categories</p>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <button type="button" class="notification-btn"
+                        aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="profile-avatar">RA</div>
+
+                <div class="profile-details">
+                    <strong>Restaurant Admin</strong>
+                    <small>Owner</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CATEGORY CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- PAGE HEADER -->
+            <div class="category-header">
+
+                <div>
+                    <h2>Category Management</h2>
+                    <p>Create and manage your food categories.</p>
+                </div>
+
+                <button type="button"
+                        class="btn category-add-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#categoryModal"
+                        onclick="prepareAddCategory()">
+
+                    <i class="bi bi-plus-lg"></i>
+                    Add Category
+
+                </button>
+
+            </div>
+
+
+            <!-- CATEGORY SUMMARY -->
+            <div class="category-summary">
+
+                <div>
+                    <span>Total Categories</span>
+                    <h3 id="categoryCount">6</h3>
+                </div>
+
+                <i class="bi bi-tags"></i>
+
+            </div>
+
+
+            <!-- CATEGORY TABLE -->
+            <div class="category-table-card">
+
+                <h5>All Categories</h5>
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Category Name</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="categoryTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="emptyMessage"
+                   class="text-muted text-center d-none">
+                    No categories found. Add your first category.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ADD / EDIT CATEGORY MODAL -->
+<div class="modal fade" id="categoryModal" tabindex="-1"
+     aria-labelledby="modalTitle" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form id="categoryForm">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="modalTitle">
+                        Add Category
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="categoryId">
+
+                    <label for="categoryName" class="form-label">
+                        Category Name *
+                    </label>
+
+                    <input type="text"
+                           id="categoryName"
+                           class="form-control mb-3"
+                           maxlength="100"
+                           required
+                           placeholder="Example: Fast Food">
+
+
+                    <label for="categoryDescription" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea id="categoryDescription"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Describe this category">
+                    </textarea>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn category-add-btn">
+                        Save Category
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- BOOTSTRAP JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- EXISTING CATEGORY JS -->
+<script src="JS/categories.js"></script>
+
+<!-- ADMIN SIDEBAR JS -->
+<script src="JS/admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Restaurant Admin | FoodBudget</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="CSS/admin-style.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+   
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+        Food<span>Budget</span>
+    </div>
+
+    <p class="sidebar-label">MAIN MENU</p>
+
+    <a href="index.html" class="sidebar-link active">
+        <i class="bi bi-grid"></i>
+        Dashboard
+    </a>
+
+    <a href="restaurant-profile.html" class="sidebar-link">
+        <i class="bi bi-shop"></i>
+        My Restaurant
+    </a>
+
+    <a href="restaurant-images.html" class="sidebar-link">
+        <i class="bi bi-images"></i>
+        Restaurant Images
+    </a>
+
+    <a href="categories.html" class="sidebar-link">
+        <i class="bi bi-tags"></i>
+        Categories
+    </a>
+
+    <a href="menu.html" class="sidebar-link">
+        <i class="bi bi-egg"></i>
+        Menu Management
+    </a>
+
+    <p class="sidebar-label">ACCOUNT</p>
+
+    <a href="payment-history.html" class="sidebar-link">
+        <i class="bi bi-credit-card"></i>
+        Payment History
+    </a>
+
+    <a href="settings.html" class="sidebar-link">
+        <i class="bi bi-gear"></i>
+        Settings
+    </a>
+
+    <a href="#" class="sidebar-link logout-link" id="logoutButton">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+    </a>
+
+</aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVBAR -->
+        <header class="top-navbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h5>Dashboard</h5>
+                    <p>Welcome back, Restaurant Admin!</p>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <button class="notification-btn">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="profile-avatar">RA</div>
+
+                <div class="profile-details">
+                    <strong>Restaurant Admin</strong>
+                    <small>Owner</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+
+                <div>
+                    <h2>Welcome to FoodBudget!</h2>
+                    <p>Manage your restaurant and food menu here.</p>
+                </div>
+
+                <span class="status-badge">
+                    <i class="bi bi-clock"></i>
+                    Pending Approval
+                </span>
+
+            </div>
+
+
+            <!-- STATISTICS CARDS -->
+            <div class="row g-4 mt-2">
+
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon orange">
+                            <i class="bi bi-shop"></i>
+                        </div>
+
+                        <p>My Restaurant</p>
+
+                        <h3>01</h3>
+
+                        <small>Registered Restaurant</small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon blue">
+                            <i class="bi bi-tags"></i>
+                        </div>
+
+                        <p>Total Categories</p>
+
+                        <h3>06</h3>
+
+                        <small>Food Categories</small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon green">
+                            <i class="bi bi-egg-fried"></i>
+                        </div>
+
+                        <p>Total Food Items</p>
+
+                        <h3>24</h3>
+
+                        <small>Menu Items Added</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- LOWER SECTION -->
+            <div class="row g-4 mt-3">
+
+                <div class="col-lg-8">
+
+                    <div class="content-card">
+
+                        <h5>Recent Menu Items</h5>
+
+                        <p class="text-muted">
+                            Your recently added food items will appear here.
+                        </p>
+
+                        <div class="table-responsive">
+
+                            <table class="table align-middle">
+
+                                <thead>
+                                    <tr>
+                                        <th>Food Item</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr>
+                                        <td>Paneer Burger</td>
+                                        <td>Fast Food</td>
+                                        <td>₹120</td>
+                                        <td>
+                                            <span class="available-badge">
+                                                Available
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>Veg Pizza</td>
+                                        <td>Pizza</td>
+                                        <td>₹250</td>
+                                        <td>
+                                            <span class="available-badge">
+                                                Available
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>Veg Sandwich</td>
+                                        <td>Snacks</td>
+                                        <td>₹100</td>
+                                        <td>
+                                            <span class="unavailable-badge">
+                                                Unavailable
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-4">
+
+                    <div class="content-card approval-card">
+
+                        <h5>Restaurant Approval</h5>
+
+                        <div class="approval-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+
+                        <h6>Pending Review</h6>
+
+                        <p>
+                            Your restaurant profile is waiting
+                            for Super Admin approval.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="JS/admin.js"></script>
+
+</body>
+</html>
