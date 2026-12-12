@@ -2,6 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 
 from restaurants.models import Restaurant
 from .models import Category, MenuItem
@@ -165,17 +166,21 @@ def category_delete(request, pk):
 # RESTAURANT ADMIN MENU ITEM LIST
 # ==========================================
 
+
 @login_required
 def menu_item_list(request):
 
+    # Only restaurant admin can access this page
     if request.user.role != 'RESTAURANT_ADMIN':
-        return redirect('user_login')
+        raise PermissionDenied("You are not authorized to access this page.")
 
+    # Get restaurant owned by logged-in admin
     restaurant = get_object_or_404(
         Restaurant,
         owner=request.user
     )
 
+    # Get only this restaurant's menu items
     menu_items = MenuItem.objects.filter(
         category__restaurant=restaurant
     ).select_related('category').order_by('food_name')
@@ -252,9 +257,10 @@ def menu_item_add(request):
 @login_required
 def menu_item_edit(request, pk):
 
-    if request.user.role != 'RESTAURANT_ADMIN':
-        return redirect('user_login')
-
+   if request.user.role != 'RESTAURANT_ADMIN':
+    raise PermissionDenied(
+        "You are not authorized to access this page."
+    )
     restaurant = get_object_or_404(
         Restaurant,
         owner=request.user
@@ -315,7 +321,9 @@ def menu_item_edit(request, pk):
 def menu_item_delete(request, pk):
 
     if request.user.role != 'RESTAURANT_ADMIN':
-        return redirect('user_login')
+     raise PermissionDenied(
+        "You are not authorized to access this page."
+    )
 
     restaurant = get_object_or_404(
         Restaurant,

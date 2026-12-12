@@ -6,7 +6,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menu Management | FindMeal</title>
 
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.edit-btn {
+    width: 53px;
+    min-height: 55px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+}
+
+.delete-btn {
+    width: 45px;
+    height: 45px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 20px;
+}
+    </style>
 </head>
 
 <body class="bg-light">
@@ -75,21 +109,36 @@
                             </td>
 
                             <td>
-                                <a href="{% url 'menu_item_edit' item.pk %}"
-                                   class="btn btn-sm btn-primary">
-                                    Edit
-                                </a>
+                                <div class="action-buttons">
 
-                                <form method="POST"
-                                      action="{% url 'menu_item_delete' item.pk %}"
-                                      class="d-inline">
-                                    {% csrf_token %}
-                                    <button type="submit"
-                                            class="btn btn-sm btn-danger"
-                                            onclick="return confirm('Are you sure you want to delete this food item?')">
-                                        Delete
-                                    </button>
-                                </form>
+                                    <!-- Edit Button -->
+                                    <a href="{% url 'menu_item_edit' item.pk %}"
+                                       class="btn btn-primary edit-btn"
+                                       title="Edit Food Item">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <span>Edit</span>
+                                    </a>
+
+                                    <!-- Delete Button: Icon Only -->
+                                    <form method="POST"
+                                          action="{% url 'menu_item_delete' item.pk %}"
+                                          class="d-inline">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-danger delete-btn"
+                                                title="Delete Food Item"
+                                                aria-label="Delete Food Item"
+                                                onclick="return confirm('Are you sure you want to delete this food item?')">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
                             </td>
                         </tr>
 
