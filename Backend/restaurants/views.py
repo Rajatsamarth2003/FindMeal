@@ -84,3 +84,27 @@ def restaurant_profile(request):
         'restaurants/restaurant_profile.html',
         {'form': form}
     )
+
+
+
+# ==========================================
+# RESTAURANT ADMIN SETTINGS
+# ==========================================
+
+@login_required
+def restaurant_settings(request):
+
+    if request.user.role != 'RESTAURANT_ADMIN':
+        return redirect('user_login')
+
+    restaurant = Restaurant.objects.filter(
+        owner=request.user
+    ).order_by('-created_at').first()
+
+    return render(
+        request,
+        'restaurants/restaurant_settings.html',
+        {
+            'restaurant': restaurant
+        }
+    )

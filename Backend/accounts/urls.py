@@ -30,4 +30,13 @@ urlpatterns = [
         views.user_logout,
         name='user_logout'
     ),
+
+    # Change Password
+    path(
+        'change-password/',
+        views.change_password,
+        name='change_password'
+    ),
+
+
 ]

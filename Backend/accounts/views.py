@@ -4,6 +4,8 @@ from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 
 User = get_user_model()
@@ -191,3 +193,53 @@ def user_logout(request):
     )
 
     return redirect('user_login')
+
+
+
+# ==========================================
+# 5. CHANGE PASSWORD
+# ==========================================
+
+@login_required
+def change_password(request):
+
+    if request.method == 'POST':
+
+        form = PasswordChangeForm(
+            user=request.user,
+            data=request.POST
+        )
+
+        if form.is_valid():
+
+            user = form.save()
+
+            update_session_auth_hash(request, user)
+
+            messages.success(
+                request,
+                'Your password has been changed successfully!'
+            )
+
+            if user.role == User.Role.RESTAURANT_ADMIN:
+                return redirect('restaurant_settings')
+
+            elif user.role == User.Role.CUSTOMER:
+                return redirect('customer_dashboard')
+
+            return redirect('user_login')
+
+        else:
+            messages.error(
+                request,
+                'Please correct the errors below.'
+            )
+
+    else:
+        form = PasswordChangeForm(user=request.user)
+
+    return render(
+        request,
+        'accounts/change_password.html',
+        {'form': form}
+    )

@@ -254,13 +254,15 @@ def menu_item_add(request):
 # EDIT MENU ITEM
 # ==========================================
 
+
 @login_required
 def menu_item_edit(request, pk):
 
-   if request.user.role != 'RESTAURANT_ADMIN':
-    raise PermissionDenied(
-        "You are not authorized to access this page."
-    )
+    if request.user.role != 'RESTAURANT_ADMIN':
+        raise PermissionDenied(
+            "You are not authorized to access this page."
+        )
+
     restaurant = get_object_or_404(
         Restaurant,
         owner=request.user
@@ -285,7 +287,6 @@ def menu_item_edit(request, pk):
         )
 
         if form.is_valid():
-
             form.save()
 
             messages.success(
@@ -296,7 +297,6 @@ def menu_item_edit(request, pk):
             return redirect('menu_item_list')
 
     else:
-
         form = MenuItemForm(instance=menu_item)
 
         form.fields['category'].queryset = Category.objects.filter(
@@ -311,7 +311,6 @@ def menu_item_edit(request, pk):
             'title': 'Edit Food Item'
         }
     )
-
 
 # ==========================================
 # DELETE MENU ITEM

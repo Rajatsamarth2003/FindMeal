@@ -16,4 +16,10 @@ urlpatterns = [
         name='restaurant_profile'
     ),
 
+    path(
+        'settings/',
+        views.restaurant_settings,
+        name='restaurant_settings'
+    ),
+
 ]
