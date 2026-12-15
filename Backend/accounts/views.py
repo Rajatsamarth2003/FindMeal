@@ -6,6 +6,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from .form import AccountDetailsForm
 
 
 User = get_user_model()
@@ -241,5 +242,45 @@ def change_password(request):
     return render(
         request,
         'accounts/change_password.html',
+        {'form': form}
+    )
+
+
+# ==========================================
+# 6. UPDATE ACCOUNT DETAILS
+# ==========================================
+
+@login_required
+def update_account_details(request):
+
+    if request.user.role != User.Role.RESTAURANT_ADMIN:
+        messages.error(
+            request,
+            'You are not authorized to access this page.'
+        )
+        return redirect('user_login')
+
+    if request.method == 'POST':
+        form = AccountDetailsForm(
+            request.POST,
+            instance=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                'Account details updated successfully!'
+            )
+
+            return redirect('update_account_details')
+
+    else:
+        form = AccountDetailsForm(instance=request.user)
+
+    return render(
+        request,
+        'accounts/update_account_details.html',
         {'form': form}
     )

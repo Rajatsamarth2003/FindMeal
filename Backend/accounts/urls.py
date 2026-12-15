@@ -38,5 +38,12 @@ urlpatterns = [
         name='change_password'
     ),
 
+    # Update Account Details
+    path(
+    'update-account/',
+    views.update_account_details,
+    name='update_account_details'
+    ),
+
 
 ]
