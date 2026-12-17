@@ -1,45 +1,32 @@
 
 from django.contrib import admin
-from .models import City, Restaurant
+from .models import City, Restaurant, RestaurantImage
 
 
 @admin.register(City)
 class CityAdmin(admin.ModelAdmin):
-
-    list_display = ('id', 'city_name', 'state')
-
+    list_display = ('city_name', 'state')
     search_fields = ('city_name', 'state')
-
-    ordering = ('city_name',)
-
 
 
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
-
     list_display = (
-        'id',
         'restaurant_name',
         'owner',
         'city',
-        'phone',
         'approval_status',
         'created_at',
     )
+    list_filter = ('approval_status', 'city')
+    search_fields = ('restaurant_name', 'owner__username')
 
-    list_filter = (
-        'approval_status',
-        'city',
+
+@admin.register(RestaurantImage)
+class RestaurantImageAdmin(admin.ModelAdmin):
+    list_display = (
+        'restaurant',
+        'caption',
+        'created_at',
     )
-
-    list_editable = ('approval_status',)
-
-    search_fields = (
-        'restaurant_name',
-        'owner__username',
-        'phone',
-    )
-
-    readonly_fields = ('created_at',)
-
-    ordering = ('-created_at',)
+    search_fields = ('restaurant__restaurant_name', 'caption')

@@ -77,3 +77,36 @@ class Restaurant(models.Model):
 
     def __str__(self):
         return self.restaurant_name
+
+
+
+
+# 3. RESTAURANT IMAGE MODEL
+
+class RestaurantImage(models.Model):
+
+    restaurant = models.ForeignKey(
+        Restaurant,
+        on_delete=models.CASCADE,
+        related_name='images'
+    )
+
+    image = models.ImageField(
+        upload_to='restaurant_images/'
+    )
+
+    caption = models.CharField(
+        max_length=200,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        db_table = 'restaurant_images'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.restaurant.restaurant_name} - Image {self.id}"

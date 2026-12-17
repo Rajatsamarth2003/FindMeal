@@ -6,6 +6,10 @@ from django.contrib import messages
 from .forms import RestaurantForm
 from .models import Restaurant
 
+from django.db.models import Sum
+from menus.models import Category, MenuItem
+from discovery.models import Order
+
 
 # ==========================================
 # RESTAURANT ADMIN DASHBOARD
@@ -17,15 +21,42 @@ def restaurant_dashboard(request):
     if request.user.role != 'RESTAURANT_ADMIN':
         return redirect('user_login')
 
-    # Get restaurants belonging to logged-in admin
     restaurants = Restaurant.objects.filter(
         owner=request.user
     ).order_by('-created_at')
 
+    # Dashboard Statistics
+    total_food_items = MenuItem.objects.filter(
+        category__restaurant__owner=request.user
+    ).count()
+
+    total_categories = Category.objects.filter(
+        restaurant__owner=request.user
+    ).count()
+
+    confirmed_orders = Order.objects.filter(
+        restaurant__owner=request.user,
+        status=Order.OrderStatus.CONFIRMED
+    )
+
+    total_orders = confirmed_orders.count()
+
+    total_revenue = confirmed_orders.aggregate(
+        total=Sum('total_amount')
+    )['total'] or 0
+
+    context = {
+        'restaurants': restaurants,
+        'total_food_items': total_food_items,
+        'total_categories': total_categories,
+        'total_orders': total_orders,
+        'total_revenue': total_revenue,
+    }
+
     return render(
         request,
         'restaurants/restaurant_dashboard.html',
-        {'restaurants': restaurants}
+        context
     )
 
 
