@@ -11,13 +11,21 @@ from django.db.models import Prefetch
 
 from restaurants.models import Restaurant, City
 from menus.models import Category, MenuItem
-from .models import Order, OrderItem
+from .models import Order, OrderItem, Cart, CartItem
 
+
+# ==========================================
+# CUSTOMER DASHBOARD
+# ==========================================
 
 @login_required
 def customer_dashboard(request):
     return render(request, 'discovery/customer_dashboard.html')
 
+
+# ==========================================
+# RESTAURANT LIST
+# ==========================================
 
 @login_required
 def restaurant_list(request):
@@ -71,6 +79,10 @@ def restaurant_list(request):
     )
 
 
+# ==========================================
+# RESTAURANT MENU AND ORDER CONFIRMATION
+# ==========================================
+
 @login_required
 def restaurant_menu(request, restaurant_id):
 
@@ -80,14 +92,15 @@ def restaurant_menu(request, restaurant_id):
         approval_status=Restaurant.ApprovalStatus.APPROVED
     )
 
-    # ----------------------------------
     # SAVE ORDER - POST REQUEST
-    # ----------------------------------
 
     if request.method == 'POST':
 
         try:
             data = json.loads(request.body)
+
+            if not isinstance(data, dict):
+                raise ValueError
 
             budget = Decimal(str(data.get('budget', '')))
 
@@ -129,6 +142,12 @@ def restaurant_menu(request, restaurant_id):
                     requested_quantities.get(item_id, 0) + quantity
                 )
 
+                if requested_quantities[item_id] > 1000:
+                    return JsonResponse({
+                        'success': False,
+                        'message': 'Maximum quantity limit exceeded.'
+                    }, status=400)
+
             # Get actual available menu items from database
             menu_items = MenuItem.objects.filter(
                 id__in=requested_quantities.keys(),
@@ -152,7 +171,7 @@ def restaurant_menu(request, restaurant_id):
 
                 total_amount += menu_item.price * quantity
 
-            # Do not allow confirmation above the budget
+            # Budget validation
             if total_amount > budget:
                 return JsonResponse({
                     'success': False,
@@ -195,9 +214,7 @@ def restaurant_menu(request, restaurant_id):
                 'message': 'Invalid order information.'
             }, status=400)
 
-    # ----------------------------------
     # DISPLAY RESTAURANT MENU - GET
-    # ----------------------------------
 
     categories = Category.objects.filter(
         restaurant=restaurant,
@@ -224,6 +241,218 @@ def restaurant_menu(request, restaurant_id):
     )
 
 
+# ==========================================
+# ADD TO CART
+# ==========================================
+
+@login_required
+def add_to_cart(request, restaurant_id):
+
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid request method.'
+        }, status=405)
+
+    restaurant = get_object_or_404(
+        Restaurant,
+        id=restaurant_id,
+        approval_status=Restaurant.ApprovalStatus.APPROVED
+    )
+
+    try:
+        data = json.loads(request.body)
+
+        if not isinstance(data, dict):
+            raise ValueError
+
+        item_id = int(data.get('item_id'))
+        quantity = int(data.get('quantity', 1))
+
+        if item_id <= 0 or quantity <= 0 or quantity > 1000:
+            return JsonResponse({
+                'success': False,
+                'message': 'Invalid food item or quantity.'
+            }, status=400)
+
+        # Verify food item belongs to selected restaurant
+        menu_item = get_object_or_404(
+            MenuItem,
+            id=item_id,
+            category__restaurant=restaurant,
+            category__is_active=True,
+            is_available=True
+        )
+
+        with transaction.atomic():
+
+            # Get existing restaurant cart or create new cart
+            cart, created = Cart.objects.get_or_create(
+                customer=request.user,
+                restaurant=restaurant
+            )
+
+            # Check whether item already exists in cart
+            cart_item = CartItem.objects.filter(
+                cart=cart,
+                menu_item=menu_item
+            ).first()
+
+            if cart_item:
+
+                new_quantity = cart_item.quantity + quantity
+
+                if new_quantity > 1000:
+                    return JsonResponse({
+                        'success': False,
+                        'message': 'Maximum quantity limit exceeded.'
+                    }, status=400)
+
+                cart_item.quantity = new_quantity
+
+                cart_item.save(update_fields=['quantity'])
+
+            else:
+
+                cart_item = CartItem.objects.create(
+                    cart=cart,
+                    menu_item=menu_item,
+                    quantity=quantity,
+                    unit_price=menu_item.price
+                )
+
+            cart.save(update_fields=['updated_at'])
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Food item added to cart successfully!',
+            'cart_id': cart.id,
+            'cart_item_id': cart_item.id,
+            'quantity': cart_item.quantity
+        })
+
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid cart information.'
+        }, status=400)
+
+
+    
+@login_required
+def cart_detail(request):
+
+    carts = Cart.objects.filter(
+        customer=request.user
+    ).select_related(
+        'restaurant'
+    ).prefetch_related(
+        'items__menu_item'
+    ).order_by('-updated_at')
+
+    cart_data = []
+
+    for cart in carts:
+
+        items = cart.items.all()
+
+        total_amount = sum(
+            (item.unit_price * item.quantity for item in items),
+            Decimal('0.00')
+        )
+
+        cart_data.append({
+            'cart': cart,
+            'items': items,
+            'total_amount': total_amount
+        })
+
+    context = {
+        'cart_data': cart_data
+    }
+
+    return render(
+        request,
+        'discovery/cart_detail.html',
+        context
+    )
+
+
+
+@login_required
+def update_cart_item(request, item_id):
+
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid request method.'
+        }, status=405)
+
+    try:
+        data = json.loads(request.body)
+        quantity = int(data.get('quantity'))
+
+        if quantity < 1 or quantity > 1000:
+            return JsonResponse({
+                'success': False,
+                'message': 'Quantity must be between 1 and 1000.'
+            }, status=400)
+
+        cart_item = get_object_or_404(
+            CartItem,
+            id=item_id,
+            cart__customer=request.user
+        )
+
+        cart_item.quantity = quantity
+        cart_item.save(update_fields=['quantity'])
+
+        subtotal = cart_item.unit_price * quantity
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Cart quantity updated successfully!',
+            'quantity': quantity,
+            'subtotal': str(subtotal)
+        })
+
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid quantity information.'
+        }, status=400)
+
+
+
+
+@login_required
+def remove_cart_item(request, item_id):
+
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid request method.'
+        }, status=405)
+
+    cart_item = get_object_or_404(
+        CartItem,
+        id=item_id,
+        cart__customer=request.user
+    )
+
+    cart_item.delete()
+
+    return JsonResponse({
+        'success': True,
+        'message': 'Food item removed from cart successfully!'
+    })
+
+
+
+
+# ==========================================
+# CUSTOMER ORDER HISTORY
+# ==========================================
 
 @login_required
 def customer_order_history(request):
@@ -247,7 +476,10 @@ def customer_order_history(request):
     )
 
 
-    
+# ==========================================
+# CUSTOMER ORDER DETAIL
+# ==========================================
+
 @login_required
 def customer_order_detail(request, order_id):
 
@@ -271,6 +503,10 @@ def customer_order_detail(request, order_id):
         context
     )
 
+
+# ==========================================
+# CANCEL CUSTOMER ORDER
+# ==========================================
 
 @login_required
 def cancel_customer_order(request, order_id):
@@ -303,5 +539,3 @@ def cancel_customer_order(request, order_id):
         'success': True,
         'message': 'Your order has been cancelled successfully!'
     })
-
-
